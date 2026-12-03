@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Employee dashboard"
+        android:textSize="24sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnFindRoom"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Find a Room"
+            android:textAllCaps="false" />
+
+        <Button
+            android:id="@+id/btnMyBookings"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="My Bookings"
+            android:textAllCaps="false" />
+
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/panelFindRoom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="vertical">
+
+        <Button
+            android:id="@+id/btnDate"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Date"
+            android:textAllCaps="false" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnStartTime"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Start time"
+                android:textAllCaps="false" />
+
+            <Button
+                android:id="@+id/btnEndTime"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="End time"
+                android:textAllCaps="false" />
+
+        </LinearLayout>
+        <!-- Find a Room panel -->
+        <Button
+            android:id="@+id/btnCheckAvailability"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Check availability"
+            android:textAllCaps="false"/>
+
+        <LinearLayout
+            android:id="@+id/roomResults"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Meeting Room 2" />
+
+            <Button
+                android:id="@+id/btnRequestRoom2"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Request booking"
+                android:textAllCaps="false"/>
+
+        </LinearLayout>
+    </LinearLayout>
+
+
+    <!-- My Bookings panel -->
+    <LinearLayout
+        android:id="@+id/panelMyBookings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="vertical"
+        android:visibility="">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="My Bookings"
+            android:textAllCaps="false"
+            android:textSize="20sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Meeting Room 1\n4 Dec 2026 · 09:00–10:00\nConfirmed" />
+
+        <Button
+            android:id="@+id/btnRequestCancellation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Request cancellation"
+            android:textAllCaps="false"/>
+
+    </LinearLayout>
+</LinearLayout>
