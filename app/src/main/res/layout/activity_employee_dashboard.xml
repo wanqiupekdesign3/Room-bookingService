@@ -118,9 +118,10 @@
             android:textSize="20sp" />
 
         <TextView
+            android:id="@+id/tvConfirmedBookingStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Meeting Room 1\n4 Dec 2026 · 09:00–10:00\nConfirmed" />
+            android:text="Confirmed" />
 
         <Button
             android:id="@+id/btnRequestCancellation"
@@ -129,5 +130,11 @@
             android:text="Request cancellation"
             android:textAllCaps="false"/>
 
+        <TextView
+            android:id="@+id/tvPendingBooking"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>
