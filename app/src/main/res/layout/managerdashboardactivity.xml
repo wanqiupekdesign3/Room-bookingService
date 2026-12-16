@@ -90,12 +90,13 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:visibility="visible">
+            android:visibility="gone">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Meeting Room 2" />
+                android:id="@+id/tvManagerRoomStatuses"
+                android:text="Meeting Room 1 — Booked\nMeeting Room 2 — Vacant\nMeeting Room 3 — Vacant\nMeeting Room 4 — Booked\nMeeting Room 5 — Vacant\nSeminar Room 1 — Booked\nSeminar Room 2 — Vacant"/>
 
             <Button
                 android:id="@+id/btnRequestRoom2"
@@ -149,5 +150,22 @@
             android:text="Requests"
             android:textSize="20sp" />
 
+        <TextView
+            android:id="@+id/tvManagerRequestStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Booking request\nSample employee · Meeting Room 2\n09:00–10:00\nPending" />
+
+        <Button
+            android:id="@+id/btnApproveRequest"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Approve" />
+
+        <Button
+            android:id="@+id/btnRejectRequest"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Reject" />
     </LinearLayout>
 </LinearLayout>
