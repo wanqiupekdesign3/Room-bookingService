@@ -12,6 +12,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.RoomBooking">
         <activity
+            android:name="EmployeeDashboardActivity"
+            android:exported="false" />
+        <activity
+            android:name="ManagerDashboardActivity"/>
+        <activity
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">

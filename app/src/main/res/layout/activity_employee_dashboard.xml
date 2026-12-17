@@ -70,7 +70,6 @@
                 android:textAllCaps="false" />
 
         </LinearLayout>
-        <!-- Find a Room panel -->
         <Button
             android:id="@+id/btnCheckAvailability"
             android:layout_width="wrap_content"
@@ -85,10 +84,17 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <TextView
+            <Spinner
+                android:id="@+id/spRoomChoice"
                 android:layout_width="match_parent"
+                android:layout_height="48dp" />
+
+            <Button
+                android:id="@+id/btnSaveDraft"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Meeting Room 2" />
+                android:text="Save draft"
+                android:textAllCaps="false" />
 
             <Button
                 android:id="@+id/btnRequestRoom2"
@@ -101,7 +107,6 @@
     </LinearLayout>
 
 
-    <!-- My Bookings panel -->
     <LinearLayout
         android:id="@+id/panelMyBookings"
         android:layout_width="match_parent"
@@ -117,18 +122,9 @@
             android:textAllCaps="false"
             android:textSize="20sp" />
 
-        <TextView
-            android:id="@+id/tvConfirmedBookingStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Confirmed" />
 
-        <Button
-            android:id="@+id/btnRequestCancellation"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Request cancellation"
-            android:textAllCaps="false"/>
+
+
 
         <TextView
             android:id="@+id/tvPendingBooking"
@@ -136,5 +132,26 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tvLatestDraft"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" />
+
+        <Button
+            android:id="@+id/btnEditDraft"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="Edit end time" />
+
+        <Button
+            android:id="@+id/btnDiscardDraft"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:enabled="false"
+            android:text="Discard draft"
+            android:textAllCaps="false"/>
     </LinearLayout>
 </LinearLayout>

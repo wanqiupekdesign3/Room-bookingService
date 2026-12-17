@@ -10,23 +10,52 @@ import android.widget.Toast;
 import java.util.Calendar;
 import java.util.Locale;
 import android.widget.TextView;
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.widget.Spinner;
+import android.widget.ArrayAdapter;
+import java.util.ArrayList;
+
+
 
 public class EmployeeDashboardActivity extends AppCompatActivity {
     private boolean dateSelected = false;
     private int startMinutes = -1;
     private int endMinutes = -1;
-    // Add above onCreate().
     private String selectedDate;
+    private long displayedDraftId = -1; private String displayedDraftStart;
+    private static class RoomChoice {
+        final String id;
+        final String name;
 
+        RoomChoice(String id, String name) {
+            this.id = id;
+            this.name = name;
+        }
+
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
+
+    private long displayedBookingId = -1;
+    private int displayedBookingStart = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
 
 
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_employee_dashboard);
+        BookingDbHelper dbHelper = new BookingDbHelper(getApplicationContext());
         View findRoomPanel = findViewById(R.id.panelFindRoom);
         View myBookingsPanel = findViewById(R.id.panelMyBookings);
+        Spinner roomChoice = findViewById(R.id.spRoomChoice);
+
+
 
         findViewById(R.id.btnFindRoom).setOnClickListener(view -> {
             findRoomPanel.setVisibility(View.VISIBLE);
@@ -89,40 +118,257 @@ public class EmployeeDashboardActivity extends AppCompatActivity {
                 return;
             }
 
-            roomResults.setVisibility(View.VISIBLE);
+            String date = selectedDate;
+            int start = startMinutes;
+            int end = endMinutes;
+
+            roomResults.setVisibility(View.GONE);
+
+
+
+            new Thread(() -> {
+                ArrayList<RoomChoice> availableRooms = new ArrayList<>();
+
+                try (Cursor rooms = dbHelper.getReadableDatabase().rawQuery(
+                        "SELECT r.room_id, r.room_name FROM rooms r "
+                                + "WHERE NOT EXISTS (SELECT 1 FROM bookings b "
+                                + "WHERE b.room_id = r.room_id AND b.booking_date = ? "
+                                + "AND b.status = 'CONFIRMED' "
+                                + "AND b.start_minutes < ? AND b.end_minutes > ?) "
+                                + "ORDER BY r.room_id",
+                        new String[]{date, String.valueOf(end), String.valueOf(start)})) {
+                    while (rooms.moveToNext()) {
+                        availableRooms.add(new RoomChoice(rooms.getString(0), rooms.getString(1)));
+                    }
+                }
+
+                runOnUiThread(() -> {
+                    if (!date.equals(selectedDate) || start != startMinutes || end != endMinutes) {
+                        return;
+                    }
+
+                    if (availableRooms.isEmpty()) {
+                        Toast.makeText(this, "No rooms available for this slot.",
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    ArrayAdapter<RoomChoice> adapter = new ArrayAdapter<>(
+                            this, android.R.layout.simple_spinner_item, availableRooms);
+                    adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                    roomChoice.setAdapter(adapter);
+                    roomResults.setVisibility(View.VISIBLE);
+                });
+            }).start();
         });
+
+
+
 
 
         TextView pendingBooking = findViewById(R.id.tvPendingBooking);
 
         findViewById(R.id.btnRequestRoom2).setOnClickListener(view -> {
+            if (selectedDate == null || startMinutes < 0 || endMinutes <= startMinutes) {
+                Toast.makeText(this, "Select a date and a valid time range.",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            RoomChoice chosenRoom = (RoomChoice) roomChoice.getSelectedItem();
+            if (chosenRoom == null) {
+                return;
+            }
+
+            ContentValues request = new ContentValues();
+            request.put("room_id", chosenRoom.id);
+            request.put("booking_date", selectedDate);
+            request.put("start_minutes", startMinutes);
+            request.put("end_minutes", endMinutes);
+            request.put("status", "PENDING");
+
             String details = String.format(Locale.getDefault(),
                     "Meeting Room 2\n%s · %02d:%02d–%02d:%02d\nPending",
-                    selectedDate,
-                    startMinutes / 60, startMinutes % 60,
+                    selectedDate, startMinutes / 60, startMinutes % 60,
                     endMinutes / 60, endMinutes % 60);
 
-            pendingBooking.setText(details);
-            pendingBooking.setVisibility(View.VISIBLE);
+            view.setEnabled(false);
+            new Thread(() -> {
+                long id = dbHelper.getWritableDatabase().insert("bookings", null, request);
 
+                runOnUiThread(() -> {
+                    view.setEnabled(true);
+                    if (id == -1) {
+                        Toast.makeText(this, "Could not save request.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
 
-            findViewById(R.id.btnMyBookings).performClick();
+                    pendingBooking.setText(details);
+                    pendingBooking.setVisibility(View.VISIBLE);
+                    findViewById(R.id.btnMyBookings).performClick();
+                });
+            }).start();
         });
 
 
-        TextView bookingStatus = findViewById(R.id.tvConfirmedBookingStatus);
-        View cancelButton = findViewById(R.id.btnRequestCancellation);
 
-        cancelButton.setOnClickListener(view ->
-                new androidx.appcompat.app.AlertDialog.Builder(this)
-                        .setTitle("Request cancellation?")
-                        .setMessage("Send a cancellation request for Meeting Room 1?")
-                        .setNegativeButton("Keep booking", null)
-                        .setPositiveButton("Send request", (dialog, which) -> {
-                            bookingStatus.setText("Cancellation requested");
-                            cancelButton.setEnabled(false);
-                        })
-                        .show());
+
+        TextView latestDraft = findViewById(R.id.tvLatestDraft);
+
+        findViewById(R.id.btnMyBookings).setOnClickListener(view -> {
+            findRoomPanel.setVisibility(View.GONE);
+            myBookingsPanel.setVisibility(View.VISIBLE);
+
+            new Thread(() -> {
+                String summary = "No saved draft";
+                long draftId = -1;String draftStart = null;
+
+                try (Cursor draft = dbHelper.getReadableDatabase().rawQuery(
+                        "SELECT room_name, start_time, end_time, id "
+                                + "FROM booking_drafts ORDER BY id DESC LIMIT 1",
+                        null)) {
+                    if (draft.moveToFirst()) {
+                        summary = "Saved draft\n" + draft.getString(0)
+                                + "\nStart: " + draft.getString(1)
+                                + "\nEnd: " + draft.getString(2);
+                        draftId = draft.getLong(3);
+                        draftStart = draft.getString(1);
+                    }
+                }
+
+                String displayText = summary;
+                long loadedDraftId = draftId;
+                String loadedDraftStart = draftStart;
+
+                String bookingSummary = null;
+
+                try (Cursor booking = dbHelper.getReadableDatabase().rawQuery(
+                        "SELECT r.room_name, b.booking_date, b.start_minutes, "
+                                + "b.end_minutes, b.status "
+                                + "FROM bookings b JOIN rooms r ON r.room_id = b.room_id "
+                                + "ORDER BY b.id DESC LIMIT 1",
+                        null)) {
+                    if (booking.moveToFirst()) {
+                        int start = booking.getInt(2);
+                        int end = booking.getInt(3);
+
+                        bookingSummary = String.format(Locale.getDefault(),
+                                "%s\n%s · %02d:%02d–%02d:%02d\n%s",
+                                booking.getString(0), booking.getString(1),
+                                start / 60, start % 60, end / 60, end % 60,
+                                booking.getString(4));
+                    }
+                }
+
+                String latestBookingText = bookingSummary;
+
+                runOnUiThread(() -> {
+                    displayedDraftId = loadedDraftId;
+                    displayedDraftStart = loadedDraftStart;
+                    latestDraft.setText(displayText);
+                    findViewById(R.id.btnDiscardDraft).setEnabled(loadedDraftId != -1);
+                    findViewById(R.id.btnEditDraft).setEnabled(loadedDraftId != -1);
+                    pendingBooking.setText(latestBookingText);
+                    pendingBooking.setVisibility(
+                            latestBookingText == null ? View.GONE : View.VISIBLE);
+                });
+            }).start();
+        });
+
+
+
+
+        findViewById(R.id.btnSaveDraft).setOnClickListener(view -> {
+            if (selectedDate == null || startMinutes < 0 || endMinutes <= startMinutes) {
+                Toast.makeText(this, "Select a date and a valid time range.",
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            RoomChoice chosenRoom = (RoomChoice) roomChoice.getSelectedItem();
+            if (chosenRoom == null) {
+                return;
+            }
+
+            ContentValues draft = new ContentValues();
+            draft.put("room_name", chosenRoom.name);
+            draft.put("start_time", String.format(Locale.ROOT, "%s %02d:%02d",
+                    selectedDate, startMinutes / 60, startMinutes % 60));
+            draft.put("end_time", String.format(Locale.ROOT, "%s %02d:%02d",
+                    selectedDate, endMinutes / 60, endMinutes % 60));
+
+            new Thread(() -> {
+                long id = dbHelper.getWritableDatabase()
+                        .insert("booking_drafts", null, draft);
+
+                runOnUiThread(() -> {
+                    if (id == -1) {
+                        Toast.makeText(this, "Could not save draft", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
+                    findViewById(R.id.btnMyBookings).performClick();
+                });
+            }).start();
+        });
+
+
+
+
+
+            findViewById(R.id.btnDiscardDraft).setOnClickListener(view -> {
+                long draftId = displayedDraftId;
+                if (draftId == -1) {
+                    return;
+                }
+
+                view.setEnabled(false);
+                new Thread(() -> {
+                    dbHelper.getWritableDatabase().delete(
+                            "booking_drafts", "id = ?", new String[]{String.valueOf(draftId)});
+
+                    runOnUiThread(() -> findViewById(R.id.btnMyBookings).performClick());
+                }).start();
+            });
+
+
+
+
+        findViewById(R.id.btnEditDraft).setOnClickListener(view -> {
+            long draftId = displayedDraftId;
+            String savedStart = displayedDraftStart;
+            if (draftId == -1 || savedStart == null) {
+                return;
+            }
+            String date = savedStart.substring(0, 10);
+            int startHour = Integer.parseInt(savedStart.substring(11, 13));
+            int startMinute = Integer.parseInt(savedStart.substring(14, 16));
+
+            new TimePickerDialog(this, (picker, hour, minute) -> {
+                if (hour * 60 + minute <= startHour * 60 + startMinute) {
+                    Toast.makeText(this, "End time must be after start time.",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                ContentValues changes = new ContentValues();
+                changes.put("end_time", String.format(Locale.ROOT,
+                        "%s %02d:%02d", date, hour, minute));
+
+                new Thread(() -> {
+                    int updated = dbHelper.getWritableDatabase().update(
+                            "booking_drafts", changes, "id = ?",
+                            new String[]{String.valueOf(draftId)});
+
+                    runOnUiThread(() -> {
+                        Toast.makeText(this, updated == 1 ? "Draft updated" : "Draft not found",
+                                Toast.LENGTH_SHORT).show();
+                        findViewById(R.id.btnMyBookings).performClick();
+                    });
+                }).start();
+            }, startHour, startMinute, true).show();
+        });
+
     }
 
 }

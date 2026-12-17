@@ -41,6 +41,7 @@
             android:text="Requests"
             android:textAllCaps="false" />
     </LinearLayout>
+
     <LinearLayout
         android:id="@+id/panelManagerRooms"
         android:layout_width="match_parent"
@@ -78,12 +79,13 @@
                 android:textAllCaps="false" />
 
         </LinearLayout>
+
         <Button
             android:id="@+id/btnCheckAvailability"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Check status"
-            android:textAllCaps="false"/>
+            android:textAllCaps="false" />
 
         <LinearLayout
             android:id="@+id/roomResults"
@@ -92,18 +94,18 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-            <TextView
+         <TextView
+                android:id="@+id/tvManagerRoomStatuses"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:id="@+id/tvManagerRoomStatuses"
-                android:text="Meeting Room 1 — Booked\nMeeting Room 2 — Vacant\nMeeting Room 3 — Vacant\nMeeting Room 4 — Booked\nMeeting Room 5 — Vacant\nSeminar Room 1 — Booked\nSeminar Room 2 — Vacant"/>
+                android:text="Meeting Room 1 — Booked\nMeeting Room 2 — Vacant\nMeeting Room 3 — Vacant\nMeeting Room 4 — Booked\nMeeting Room 5 — Vacant\nSeminar Room 1 — Booked\nSeminar Room 2 — Vacant" />
 
             <Button
                 android:id="@+id/btnRequestRoom2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Book"
-                android:textAllCaps="false"/>
+                android:textAllCaps="false" />
 
         </LinearLayout>
     </LinearLayout>
@@ -123,19 +125,14 @@
             android:textAllCaps="false"
             android:textSize="20sp" />
 
-        <TextView
+        <LinearLayout
+            android:id="@+id/managerBookingList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Meeting Room 1\n4 Dec 2026 · 09:00–10:00\nConfirmed" />
-
-        <Button
-            android:id="@+id/btnRequestCancellation"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Request cancellation"
-            android:textAllCaps="false"/>
+            android:orientation="vertical" />
 
     </LinearLayout>
+
     <LinearLayout
         android:id="@+id/panelManagerRequests"
         android:layout_width="match_parent"
@@ -150,11 +147,20 @@
             android:text="Requests"
             android:textSize="20sp" />
 
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Booking request" />
+
         <TextView
             android:id="@+id/tvManagerRequestStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Booking request\nSample employee · Meeting Room 2\n09:00–10:00\nPending" />
+            android:layout_marginTop="8dp"
+            android:text="Pending"
+            android:textStyle="bold" />
+
 
         <Button
             android:id="@+id/btnApproveRequest"
